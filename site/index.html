@@ -35,6 +35,7 @@
       <a href="#funnel">Funnel</a>
       <a href="#trend">By month</a>
       <a href="#attribution">Attribution</a>
+      <a href="#holdout">Geo holdout</a>
       <a href="#scoring">Lead scoring</a>
       <a href="#mmm">Mix model</a>
       <a href="#real">Real experiment</a>
@@ -89,7 +90,7 @@
       </article>
       <article class="skill">
         <h3>Engineering</h3>
-        <p>A reproducible data generator with problems planted on purpose, a data contract that rejects broken files before loading, 73 pytest tests, a ruff lint step, CI on two Python versions, and GitHub Actions that rebuild the data, rerun every model and publish this site on every push. The real dataset downloads with a checksum check and is cached in CI.</p>
+        <p>A reproducible data generator with problems planted on purpose, a data contract that rejects broken files before loading, 78 pytest tests, a ruff lint step, CI on two Python versions, and GitHub Actions that rebuild the data, rerun every model and publish this site on every push. The real dataset downloads with a checksum check and is cached in CI.</p>
         <a href="https://github.com/ThanushreeSiddaraju/marketing-analytics/tree/main/tests">tests/</a>
       </article>
       <article class="skill">
@@ -162,6 +163,23 @@
       <div class="chart" id="chart-att"></div>
       <details><summary>Show the attribution table</summary><div class="table-wrap" id="table-att"></div></details>
     </figure>
+  </section>
+
+  <section id="holdout" hidden>
+    <h2>What Meta actually adds: a geo holdout</h2>
+    <p>Attribution models, even the data-driven ones, only decide how to split credit for sign-ups that happened. They can't say how many would have happened anyway. The way to find out is to switch a channel off somewhere and compare. Ad platforms make user-level tests hard now, so this is usually done by market: pause the ads in a few regions, keep them running everywhere else.</p>
+    <p id="holdout-text"></p>
+    <figure class="card">
+      <figcaption>Weekly sign-ups in the four test markets. Meta was paused for the last eight weeks.</figcaption>
+      <div class="legend" id="legend-holdout"></div>
+      <div class="chart" id="chart-holdout"></div>
+    </figure>
+    <figure class="card">
+      <figcaption>Sign-ups lost over the eight weeks, with 90% intervals from 200 placebo tests</figcaption>
+      <div class="chart" id="chart-holdout-est"></div>
+      <details><summary>Show table</summary><div class="table-wrap" id="table-holdout"></div></details>
+    </figure>
+    <p id="holdout-repeat"></p>
   </section>
 
   <section id="scoring">

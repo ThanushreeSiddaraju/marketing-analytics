@@ -83,6 +83,11 @@ def build(out_dir: Path) -> dict:
         "built": date.today().isoformat(),
         "real": real,
         "anomalies": anomalies,
+        "geolift": {
+            "summary": records(r("18_geolift_summary")),
+            "weekly": records(r("18_geolift_weekly")),
+            "repeat": records(r("18_geolift_repeat_check")),
+        } if (out_dir / "18_geolift_summary.csv").exists() else None,
         "forecast": {
             "backtest": records(r("17_forecast_backtest")),
             "weekly": records(r("17_forecast_weekly").assign(week_ending=lambda d: d.week_ending.astype(str))),

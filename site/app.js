@@ -218,7 +218,8 @@
     const every = Math.ceil(xs.length / Math.max(2, Math.floor(plotW / 60)));
     const show = o.xTicks ? new Set(o.xTicks) : null;
     xs.forEach((x, i) => {
-      if (show ? show.has(i) : i % every === 0 || i === xs.length - 1) text(s, sx(i), h - 8, o.xFmt ? o.xFmt(x) : x, { class: "tick", "text-anchor": i === 0 ? "start" : i === xs.length - 1 ? "end" : "middle" });
+      const tooCloseToLast = i !== xs.length - 1 && xs.length - 1 - i < every * 0.6;
+      if (show ? show.has(i) : (i % every === 0 && !tooCloseToLast) || i === xs.length - 1) text(s, sx(i), h - 8, o.xFmt ? o.xFmt(x) : x, { class: "tick", "text-anchor": i === 0 ? "start" : i === xs.length - 1 ? "end" : "middle" });
     });
     for (const se of series) {
       const d = se.values.map((v, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join("");
@@ -448,6 +449,22 @@
       });
     });
 
+    if (D.geolift) {
+      const G = D.geolift, wk = G.weekly;
+      legend($("legend-holdout"), [{ color: "--s1", label: "Actual (Meta paused at the end)", shape: "line" },
+        { color: "--s2", label: "Synthetic control", shape: "line" }, { color: "--s3", label: "True counterfactual", shape: "line" }]);
+      lines($("chart-holdout"), wk.map((r) => r.week), [
+        { name: "Actual", color: "--s1", values: wk.map((r) => r.test_markets_actual) },
+        { name: "Synthetic control", color: "--s2", values: wk.map((r) => r.synthetic_control) },
+        { name: "True counterfactual", color: "--s3", values: wk.map((r) => r.true_counterfactual) },
+      ], { title: "Test markets against their synthetic control", tick: "num", fmt: (v) => fmt.int(v),
+        xFmt: (v) => "wk " + v, tipX: (v) => "Week " + v + (v > wk.length - 8 ? " (Meta paused)" : "") });
+      const est = G.summary.map((r) => ({ label: r.method === "synthetic control" ? "Synthetic control" : "Difference-in-differences",
+        est: -r.estimated_change, lo: -r.ci90_high, hi: -r.ci90_low, color: r.method === "synthetic control" ? "--s2" : "--s1",
+        shape: r.method === "synthetic control" ? "square" : "circle",
+        tipExtra: tipRow(null, "True loss", fmt.int(-r.true_change)) + tipRow(null, "p-value", r.p_value < 0.005 ? "<0.005" : r.p_value.toFixed(2)) }));
+      intervalPlot($("chart-holdout-est"), est, { title: "Estimated sign-ups lost", fmt: (v) => fmt.int(v), tickFmt: (v) => trim(v), estLabel: "Estimated loss" });
+    }
     if (D.forecast) {
       legend($("legend-forecast"), [{ color: "--s1", label: "Actual", shape: "line" }, { color: "--s2", label: "Forecast", shape: "line" }]);
       forecastChart($("chart-forecast"), D.forecast.weekly, { title: "Weekly leads with forecast" });
@@ -500,6 +517,24 @@
       { key: "signups_after_true", label: "After (true)", fmt: (v) => v.toFixed(1) }], D.mmm.budget);
     table($("table-quality"), [{ key: "check", label: "Problem" }, { key: "table", label: "Table" },
       { key: "rows_affected", label: "Rows", fmt: fmt.int }, { key: "action", label: "What the SQL does" }], D.quality);
+    if (D.geolift) {
+      const G = D.geolift, sc = G.summary.find((r) => r.method === "synthetic control"), did = G.summary.find((r) => r.method !== "synthetic control");
+      const rep = (m) => G.repeat.find((r) => r.method === m);
+      table($("table-holdout"), [{ key: "method", label: "Method" }, { key: "estimated_change", label: "Estimate", fmt: (v) => fmt.int(v) },
+        { key: "ci90_low", label: "90% low", fmt: (v) => fmt.int(v) }, { key: "ci90_high", label: "90% high", fmt: (v) => fmt.int(v) },
+        { key: "true_change", label: "True change", fmt: (v) => fmt.int(v) }, { key: "p_value", label: "p-value", fmt: (v) => (v < 0.005 ? "<0.005" : v.toFixed(2)) }], G.summary);
+      $("holdout-text").textContent =
+        `There's no real holdout to analyse, so I simulated one with a known answer: 24 markets with their own size, trend and noise, a year of weekly sign-ups, and Meta switched off in four randomly chosen markets (${sc.test_markets}) for the last eight weeks. ` +
+        `In truth that cost ${fmt.int(-sc.true_change)} sign-ups, ${fmt.pct(-sc.true_relative_change, 0)} of what those markets would otherwise have done. ` +
+        `The synthetic control is a weighted mix of untouched markets that tracked the test markets to within ${fmt.pct(sc.pre_period_fit_mape)} a week before the pause. It puts the loss at ${fmt.int(-sc.estimated_change)}, and its interval contains the true number. ` +
+        `Difference-in-differences, which compares the test markets with the average of all the others, says ${fmt.int(-did.estimated_change)} and its interval misses, because these test markets weren't trending the same way as the rest. ` +
+        `Taking the synthetic control estimate, the paused Meta spend worked out at about ${fmt.money(sc.cost_per_incremental_signup)} per sign-up it actually caused.`;
+      $("holdout-repeat").textContent =
+        `One run could be luck, so I repeated the whole thing on ${rep("synthetic control").simulations} differently simulated sets of markets. ` +
+        `The synthetic control was typically within ${fmt.pct(rep("synthetic control").median_abs_error, 0)} of the truth and its interval held it ${fmt.pct(rep("synthetic control").interval_held_truth, 0)} of the time; ` +
+        `difference-in-differences was typically ${fmt.pct(rep("difference-in-differences").median_abs_error, 0)} off and held it ${fmt.pct(rep("difference-in-differences").interval_held_truth, 0)} of the time. ` +
+        `With no effect planted at all, the synthetic control usually finds nothing, but a 90% interval will still raise a false alarm roughly one time in ten, which is a good reason to run a holdout long enough and to read it alongside the mix model.`;
+    }
     if (D.forecast) {
       table($("table-forecast"), [{ key: "method", label: "Method" }, { key: "mae", label: "Average error (leads a day)", fmt: (v) => v.toFixed(1) },
         { key: "mape", label: "Average % error", fmt: (v) => fmt.pct(v, 0) },
@@ -685,6 +720,7 @@
     .then((data) => {
       D = data;
       lastW = innerWidth;
+      if (D.geolift) $("holdout").hidden = false;  // unhide first so its charts can measure their width
       kpis(); render(); tables(); prose();
       if (D.real) { $("real").hidden = false; renderReal(); realTables(); realProse(); }
     })
