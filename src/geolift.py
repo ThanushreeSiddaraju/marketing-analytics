@@ -36,7 +36,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
+from scipy.optimize import nnls
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKETS = 24
@@ -87,17 +87,21 @@ def diff_in_diff(panel: pd.DataFrame, treated: list[str]) -> float:
 
 
 def synth_weights(panel: pd.DataFrame, treated: list[str], controls: list[str]) -> pd.Series:
-    """Non-negative weights summing to one so the weighted controls match the test group before the pause."""
+    """Non-negative weights summing to one so the weighted controls match the test group before the pause.
+
+    Solved as non-negative least squares with an extra, heavily weighted row that asks the
+    weights to add up to one. NNLS has an exact solution, so the answer is the same on every
+    machine, which a general-purpose optimiser on this badly scaled problem didn't manage.
+    """
     pre = slice(0, WEEKS - TEST_WEEKS)
     y = panel[treated].sum(axis=1).iloc[pre].to_numpy()
     X = panel[controls].iloc[pre].to_numpy()
     scale = y.mean() / X.mean(axis=0)            # put every control on the test group's scale first
-    Xs = X * scale
-    k = len(controls)
-    res = minimize(lambda w: ((Xs @ w - y) ** 2).sum(), np.full(k, 1 / k), method="SLSQP",
-                   bounds=[(0, 1)] * k, constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}],
-                   options={"maxiter": 500})
-    return pd.Series(res.x * scale, index=controls)
+    A = X * scale / y.mean()
+    b = y / y.mean()
+    penalty = 1000.0
+    w, _ = nnls(np.vstack([A, penalty * np.ones(len(controls))]), np.append(b, penalty))
+    return pd.Series(w * scale, index=controls)
 
 
 def synth_effect(panel: pd.DataFrame, treated: list[str], controls: list[str]) -> tuple[float, pd.Series, pd.Series]:

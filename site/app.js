@@ -520,20 +520,21 @@
     if (D.geolift) {
       const G = D.geolift, sc = G.summary.find((r) => r.method === "synthetic control"), did = G.summary.find((r) => r.method !== "synthetic control");
       const rep = (m) => G.repeat.find((r) => r.method === m);
+      const holds = (r) => r.ci90_low <= r.true_change && r.true_change <= r.ci90_high;
       table($("table-holdout"), [{ key: "method", label: "Method" }, { key: "estimated_change", label: "Estimate", fmt: (v) => fmt.int(v) },
         { key: "ci90_low", label: "90% low", fmt: (v) => fmt.int(v) }, { key: "ci90_high", label: "90% high", fmt: (v) => fmt.int(v) },
         { key: "true_change", label: "True change", fmt: (v) => fmt.int(v) }, { key: "p_value", label: "p-value", fmt: (v) => (v < 0.005 ? "<0.005" : v.toFixed(2)) }], G.summary);
       $("holdout-text").textContent =
         `There's no real holdout to analyse, so I simulated one with a known answer: 24 markets with their own size, trend and noise, a year of weekly sign-ups, and Meta switched off in four randomly chosen markets (${sc.test_markets}) for the last eight weeks. ` +
         `In truth that cost ${fmt.int(-sc.true_change)} sign-ups, ${fmt.pct(-sc.true_relative_change, 0)} of what those markets would otherwise have done. ` +
-        `The synthetic control is a weighted mix of untouched markets that tracked the test markets to within ${fmt.pct(sc.pre_period_fit_mape)} a week before the pause. It puts the loss at ${fmt.int(-sc.estimated_change)}, and its interval contains the true number. ` +
-        `Difference-in-differences, which compares the test markets with the average of all the others, says ${fmt.int(-did.estimated_change)} and its interval misses, because these test markets weren't trending the same way as the rest. ` +
+        `The synthetic control is a weighted mix of untouched markets that tracked the test markets to within ${fmt.pct(sc.pre_period_fit_mape)} a week before the pause. It puts the loss at ${fmt.int(-sc.estimated_change)}, and its interval ${holds(sc) ? "contains" : "misses"} the true number. ` +
+        `Difference-in-differences, which compares the test markets with the average of all the others, says ${fmt.int(-did.estimated_change)} and its interval ${holds(did) ? "contains the truth too" : "misses, because these test markets weren't trending the same way as the rest"}. ` +
         `Taking the synthetic control estimate, the paused Meta spend worked out at about ${fmt.money(sc.cost_per_incremental_signup)} per sign-up it actually caused.`;
       $("holdout-repeat").textContent =
         `One run could be luck, so I repeated the whole thing on ${rep("synthetic control").simulations} differently simulated sets of markets. ` +
         `The synthetic control was typically within ${fmt.pct(rep("synthetic control").median_abs_error, 0)} of the truth and its interval held it ${fmt.pct(rep("synthetic control").interval_held_truth, 0)} of the time; ` +
         `difference-in-differences was typically ${fmt.pct(rep("difference-in-differences").median_abs_error, 0)} off and held it ${fmt.pct(rep("difference-in-differences").interval_held_truth, 0)} of the time. ` +
-        `With no effect planted at all, the synthetic control usually finds nothing, but a 90% interval will still raise a false alarm roughly one time in ten, which is a good reason to run a holdout long enough and to read it alongside the mix model.`;
+        `With no effect planted at all it found nothing in any of the 12 runs, though over many more a 90% interval should still raise a false alarm about one time in ten, which is a good reason to run a holdout long enough and to read it alongside the mix model.`;
     }
     if (D.forecast) {
       table($("table-forecast"), [{ key: "method", label: "Method" }, { key: "mae", label: "Average error (leads a day)", fmt: (v) => v.toFixed(1) },

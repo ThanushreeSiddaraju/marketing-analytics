@@ -1,3 +1,3 @@
 method,estimated_change,ci90_low,ci90_high,true_change,p_value,relative_change,true_relative_change,meta_spend_paused,cost_per_incremental_signup,pre_period_fit_mape,test_markets
 difference-in-differences,-675.0577,-915.2184,-468.5029,-436.1873,0.0,-0.1742,-0.12,44800.0,66.3647,0.0117,"Market 02, Market 15, Market 16, Market 20"
-synthetic control,-499.2266,-721.3142,-334.6627,-436.1873,0.0,-0.1349,-0.12,44800.0,89.7388,0.0117,"Market 02, Market 15, Market 16, Market 20"
+synthetic control,-498.7496,-581.3917,-390.2964,-436.1873,0.0,-0.1348,-0.12,44800.0,89.8246,0.0117,"Market 02, Market 15, Market 16, Market 20"

@@ -1,3 +1,3 @@
 method,simulations,median_abs_error,interval_held_truth
 difference-in-differences,12,0.1824,0.75
-synthetic control,12,0.0647,0.9167
+synthetic control,12,0.064,0.8333
