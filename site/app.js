@@ -366,6 +366,35 @@
     hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
   }
 
+  // ---------------------------------------------------------------- chart: cohort heatmap
+  function heatmap(container, cells, o) {
+    const rows = [...new Set(cells.map((c) => c.cohort))];
+    const cols = Math.max(...cells.map((c) => c.months_since_first)) + 1;
+    const { s, w } = makeSvg(container, 10, o.title);   // height set below once the cell size is known
+    const labelW = Math.ceil(measure(s, rows.map(o.rowLabel))) + 12;
+    const gap = 2, cell = Math.max(18, Math.min(52, Math.floor((w - labelW) / cols) - gap));
+    const top = 22, h = top + rows.length * (cell + gap) + 4;
+    s.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    for (let k = 0; k < cols; k++) text(s, labelW + k * (cell + gap) + cell / 2, 14, String(k), { class: "tick", "text-anchor": "middle" });
+    const lo = o.min, ink = css("--ink"), blue = css("--s1");
+    rows.forEach((r, i) => {
+      const y = top + i * (cell + gap);
+      text(s, 0, y + cell / 2 + 4, o.rowLabel(r));
+      cells.filter((c) => c.cohort === r).forEach((c) => {
+        const x = labelW + c.months_since_first * (cell + gap);
+        const a = 0.12 + 0.88 * Math.max(0, Math.min(1, (c.retention - lo) / (1 - lo)));
+        const g = el("g", {}, s);
+        el("rect", { x, y, width: cell, height: cell, rx: 3, fill: blue, "fill-opacity": a }, g);
+        if (cell >= 30) text(g, x + cell / 2, y + cell / 2 + 4, Math.round(c.retention * 100) + "", {
+          "text-anchor": "middle", style: `fill:${a > 0.55 ? "#ffffff" : ink};font-size:11px` });
+        el("rect", { x, y, width: cell, height: cell, class: "hit" }, g);
+        hover(g, () => `<b>${o.rowLabel(r)} cohort, month ${c.months_since_first}</b>` +
+          tipRow(null, "Still paying", `${c.active_customers} of ${c.cohort_size} (${fmt.pct(c.retention, 0)})`) +
+          tipRow(null, "Revenue vs first month", fmt.pct(c.revenue_retention, 0)));
+      });
+    });
+  }
+
   // ---------------------------------------------------------------- page
   let D;
   function kpis() {
@@ -398,6 +427,10 @@
       tip: (r) => tipRow(null, "Made it through", fmt.pct(r.step_conversion)) + tipRow(null, "Started", fmt.int(r.from)) + tipRow(null, "Ended", fmt.int(r.volume)),
     });
 
+    if (D.cohorts) {
+      const mon = (c) => new Date(c + "-01T00:00:00").toLocaleString("en-US", { month: "short" });
+      heatmap($("chart-cohorts"), D.cohorts, { title: "Cohort retention", rowLabel: mon, min: 0.5 });
+    }
     const months = D.monthly.map((m) => m.year_month);
     const monthName = (ym) => new Date(ym + "-01T00:00:00").toLocaleString("en-US", { month: "short" });
     legend($("legend-trend"), [{ color: "--s1", label: "Ad spend", shape: "line" }, { color: "--s2", label: "Revenue collected", shape: "line" }]);
@@ -485,6 +518,23 @@
       { key: "roas", label: "Return yr 1", fmt: fmt.x }, { key: "ltv_to_cac", label: "LTV / CAC", fmt: (v) => v.toFixed(1) },
       { key: "monthly_churn", label: "Monthly churn", fmt: (v) => fmt.pct(v) },
     ], [...D.channels].sort((a, b) => b.revenue - a.revenue));
+    if (D.cohorts) {
+      table($("table-cohorts"), [{ key: "cohort", label: "Cohort" }, { key: "months_since_first", label: "Month" },
+        { key: "cohort_size", label: "Customers", fmt: fmt.int }, { key: "active_customers", label: "Still paying", fmt: fmt.int },
+        { key: "retention", label: "Retention", fmt: (v) => fmt.pct(v, 0) }, { key: "revenue_retention", label: "Revenue vs month 0", fmt: (v) => fmt.pct(v, 0) }], D.cohorts);
+      // pooled curve, only for months at least three cohorts have reached
+      const byMonth = {};
+      for (const c of D.cohorts) (byMonth[c.months_since_first] ||= []).push(c);
+      const curve = Object.entries(byMonth).filter(([, g]) => g.length >= 3)
+        .map(([k, g]) => [+k, g.reduce((a, c) => a + c.active_customers, 0) / g.reduce((a, c) => a + c.cohort_size, 0)]);
+      const at = (k) => (curve.find(([m]) => m === k) || [k, NaN])[1];
+      const lastK = curve[curve.length - 1][0];
+      $("retention-text").textContent =
+        `Every month's new customers are grouped together and followed from their first invoice. Across cohorts, ${fmt.pct(at(1), 0)} are still paying a month later, ` +
+        `${fmt.pct(at(3), 0)} after three months and ${fmt.pct(at(6), 0)} after six (${fmt.pct(at(lastK), 0)} by month ${lastK}, the furthest at least three cohorts have reached). ` +
+        `Revenue holds up about as well as customer counts, so people who stay aren't downgrading much. The first-month drop is small and the decline after that is steady, ` +
+        `which points to ordinary churn rather than an onboarding problem; the channel churn rates behind the lifetime value numbers above come from the same invoices.`;
+    }
     table($("table-funnel"), [{ key: "stage", label: "Stage" }, { key: "volume", label: "Volume", fmt: fmt.int },
       { key: "step_conversion", label: "From previous", fmt: (v) => fmt.pct(v, 2) }], D.funnel);
     table($("table-trend"), [{ key: "year_month", label: "Month" }, { key: "spend", label: "Spend", fmt: fmt.money },

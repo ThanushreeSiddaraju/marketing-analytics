@@ -100,6 +100,7 @@ def build(out_dir: Path) -> dict:
         "offers": records(offers, ["offer_type", "ctr", "visit_to_lead"]),
         "devices": records(device, ["device", "spend", "visit_to_lead", "cac", "roas"]),
         "quality": records(r("00_data_quality")),
+        "cohorts": records(r("11_cohort_retention")),
         "attribution": records(att, ["channel", "last_touch", "first_touch", "linear", "markov", "shapley"]),
         "lead_scoring": {
             "pooled": records(pooled, ["model", "n_test", "customers", "base_rate", "roc_auc", "pr_auc"]),

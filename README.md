@@ -14,14 +14,14 @@ The data work is DuckDB and SQL, and the modelling, agents and site are in Pytho
 
 I built the whole thing myself, from the data to the page it's published on:
 
-- SQL and data modelling: a DuckDB star schema with five fact tables and four dimensions, cleaning in staging SQL (`QUALIFY ROW_NUMBER()` dedupes, channel mapping, impossible values), and ten analysis queries using window functions, `UNPIVOT`, `FILTER` and `LAG`.
+- SQL and data modelling: a DuckDB star schema with five fact tables and four dimensions, cleaning in staging SQL (`QUALIFY ROW_NUMBER()` dedupes, channel mapping, impossible values), and eleven analysis queries using window functions, `UNPIVOT`, `FILTER` and `LAG`.
 - Marketing analytics: CAC, ROAS, LTV to CAC, payback, churn, funnel conversion, creative and device performance, and first-touch, last-touch, linear and position-based attribution.
 - Attribution modelling: Markov chain removal effects and exact Shapley values written from scratch, tested against hand-worked cases and against the SQL.
 - Machine learning: lead scoring with XGBoost and logistic regression, no leakage, month-by-month validation, SHAP, calibration and lift.
 - Mix modelling and optimisation: adstock and saturation curves with weak priors, bootstrap intervals, parameter recovery against known truth, and a constrained budget optimiser.
 - Experiments and statistics: a real 64,000-customer randomised email test with sample ratio and balance checks, Welch intervals, Holm correction, CUPED, power analysis, segment effects and a held-out targeting check.
 - LLM agents: four agents on the Anthropic SDK with tool use and structured outputs, two layers of SQL lockdown, every number re-checked in code, a reviewer agent and a 32-question eval.
-- Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 78 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
+- Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 79 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
 - Data visualisation: hand-written SVG charts with no chart library, a colour-blind-checked palette, light and dark modes, tooltips and a table behind every chart.
 
 ## What I found
@@ -47,6 +47,8 @@ Meta and Display mostly start journeys rather than finish them. With last-touch 
 Mobile clicks are cheap but convert at roughly half the rate of desktop. In North America and Europe, mobile traffic didn't pay for itself. The sign-up form on mobile is the first thing I'd look at.
 
 Free-trial ads got about 20% more clicks than the average ad on the same channel and converted best once people landed. Ebook offers did worst.
+
+Customers stick around reasonably well once they pay. Grouping them by the month of their first invoice, 95% are still paying a month later, 84% after three months and 72% after six, and revenue holds up about as well as the customer count. The drop is steady rather than front-loaded, which looks like ordinary churn rather than a problem with onboarding.
 
 Once someone becomes a lead, the step that loses the most people is between sales-qualified lead and customer, and that's true for every channel. Only a quarter of SQLs buy, which is more of a sales and pricing question than a marketing one.
 
@@ -169,10 +171,10 @@ src/
   agents/               analyst, reviewer, data quality and writer agents, plus the SQL guard and number checks
 sql/
   model/                staging (cleaning) and the star schema
-  analysis/             the ten analysis queries
+  analysis/             the eleven analysis queries
   real/                 loading and cleaning the Hillstrom data
 evals/                  32 golden questions and the eval runner for the analyst agent
-tests/                  78 tests: pipeline, contracts, models, forecast, geo holdout, agents, anomalies and the experiment stats
+tests/                  79 tests: pipeline, contracts, models, forecast, geo holdout, agents, anomalies and the experiment stats
 site/                   the dashboard: index.html, style.css, app.js
 output/                 every result as CSV, plus marketing_report.xlsx
 docs/                   notes on the plan and real data sources, and a data dictionary
@@ -203,6 +205,7 @@ The questions are answered in `sql/analysis/`:
 | 08_attribution_rules | First touch, last touch, linear and 40/20/40 |
 | 09_creative_performance | Which offers, tones and formats get clicks |
 | 10_kpi_summary | Headline numbers |
+| 11_cohort_retention | Share of each month's new customers still paying, month by month |
 
 The models live in `src/`: `attribution.py` (11_ outputs), `lead_scoring.py` (12_), `mmm.py` (13_ and 14_ for the budget split) and `hillstrom.py` (15_, the real email test).
 

@@ -33,6 +33,7 @@
       <a href="#how">How it's built</a>
       <a href="#channels">Channels</a>
       <a href="#funnel">Funnel</a>
+      <a href="#retention">Retention</a>
       <a href="#trend">By month</a>
       <a href="#attribution">Attribution</a>
       <a href="#holdout">Geo holdout</a>
@@ -55,7 +56,7 @@
     <div class="skills">
       <article class="skill">
         <h3>SQL and data modelling</h3>
-        <p>Raw exports go into DuckDB and come out as a star schema: five fact tables and four dimensions. The staging SQL deduplicates with <code>QUALIFY ROW_NUMBER()</code>, maps messy channel names, and fixes impossible values. The ten analysis queries use window functions, <code>UNPIVOT</code>, <code>FILTER</code> and <code>LAG</code> to work out funnel drop-off.</p>
+        <p>Raw exports go into DuckDB and come out as a star schema: five fact tables and four dimensions. The staging SQL deduplicates with <code>QUALIFY ROW_NUMBER()</code>, maps messy channel names, and fixes impossible values. The eleven analysis queries use window functions, <code>UNPIVOT</code>, <code>FILTER</code> and <code>LAG</code> to work out funnel drop-off.</p>
         <a href="https://github.com/ThanushreeSiddaraju/marketing-analytics/tree/main/sql">sql/</a>
       </article>
       <article class="skill">
@@ -90,7 +91,7 @@
       </article>
       <article class="skill">
         <h3>Engineering</h3>
-        <p>A reproducible data generator with problems planted on purpose, a data contract that rejects broken files before loading, 78 pytest tests, a ruff lint step, CI on two Python versions, and GitHub Actions that rebuild the data, rerun every model and publish this site on every push. The real dataset downloads with a checksum check and is cached in CI.</p>
+        <p>A reproducible data generator with problems planted on purpose, a data contract that rejects broken files before loading, 79 pytest tests, a ruff lint step, CI on two Python versions, and GitHub Actions that rebuild the data, rerun every model and publish this site on every push. The real dataset downloads with a checksum check and is cached in CI.</p>
         <a href="https://github.com/ThanushreeSiddaraju/marketing-analytics/tree/main/tests">tests/</a>
       </article>
       <article class="skill">
@@ -119,6 +120,16 @@
       <figcaption>Share of each stage that makes it to the next</figcaption>
       <div class="chart" id="chart-funnel"></div>
       <details><summary>Show the funnel table</summary><div class="table-wrap" id="table-funnel"></div></details>
+    </figure>
+  </section>
+
+  <section id="retention">
+    <h2>Who keeps paying</h2>
+    <p id="retention-text"></p>
+    <figure class="card">
+      <figcaption>Share of each month's new customers still paying, by months since their first invoice</figcaption>
+      <div class="chart" id="chart-cohorts"></div>
+      <details><summary>Show the cohort table</summary><div class="table-wrap" id="table-cohorts"></div></details>
     </figure>
   </section>
 
