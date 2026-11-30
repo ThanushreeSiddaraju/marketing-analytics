@@ -101,3 +101,17 @@ def test_journeys_end_at_conversion(built):
         SELECT COUNT(*) FROM fact_journeys j JOIN fact_leads l USING (lead_id)
         WHERE j.touch_number = j.touches AND j.session_id <> l.session_id""")
     assert mismatched == 0
+
+
+def test_cohort_retention_is_consistent(built):
+    c = built["results"]["11_cohort_retention"]
+    first = c[c.months_since_first == 0]
+    assert (first.retention == 1).all()
+    # every paying customer belongs to exactly one cohort
+    assert first.cohort_size.sum() == q(built, "SELECT COUNT(DISTINCT user_id) FROM fact_orders")
+    assert (c.active_customers <= c.cohort_size).all()
+    # customers who stop paying don't come back in this data, so retention never rises
+    for _, g in c.groupby("cohort"):
+        assert g.sort_values("months_since_first").retention.is_monotonic_decreasing
+    # later cohorts have had fewer months to be observed
+    assert c.groupby("cohort").months_since_first.max().is_monotonic_decreasing

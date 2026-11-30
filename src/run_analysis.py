@@ -2,7 +2,7 @@
 
 Outputs (output/):
   00_data_quality.csv         what the cleaning step fixed
-  01_... .. 10_... .csv       one CSV per analysis query
+  01_... .. 11_... .csv       one CSV per analysis query (11_cohort_retention is SQL too)
   11_... .. 14_... .csv       attribution models, lead scoring, MMM and budget split
   16_anomaly_*.csv            days where a channel's numbers looked wrong
   17_forecast_*.csv           daily lead forecast and its back-test
