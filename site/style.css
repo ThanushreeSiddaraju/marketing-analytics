@@ -109,6 +109,19 @@ figcaption { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .multiples.three > div { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
 .multiples h3 { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
 
+.planner .note { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; max-width: 44em; }
+.planner-rows { display: grid; gap: 10px; }
+.prow { display: grid; grid-template-columns: 130px 1fr 150px; align-items: center; gap: 12px; font-size: 14px; }
+.prow label { color: var(--ink-2); }
+.prow input[type=range] { width: 100%; accent-color: var(--s1); }
+.prow output { font-variant-numeric: tabular-nums; text-align: right; }
+.prow output small { color: var(--muted); display: block; font-size: 12px; }
+.planner-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0 12px; }
+.planner-sum > div { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.planner-sum .l { font-size: 12px; color: var(--ink-2); }
+.planner-sum .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.planner-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 560px) { .prow { grid-template-columns: 1fr 110px; } .prow input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend svg { flex: none; }

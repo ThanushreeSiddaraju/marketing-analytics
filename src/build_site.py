@@ -114,6 +114,9 @@ def build(out_dir: Path) -> dict:
             "channels": records(r("13_mmm_channels")),
             "curves": records(r("13_mmm_response_curves")),
             "budget": records(r("14_budget_allocation")),
+            # fitted curve per channel, so the page can work out sign-ups for any spend
+            "params": records(r("13_mmm_parameter_recovery").pivot(index="channel", columns="parameter", values="estimate")
+                              .reset_index()[["channel", "decay", "half_sat", "beta"]]),
         },
     }
 

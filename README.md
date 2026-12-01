@@ -22,7 +22,7 @@ I built the whole thing myself, from the data to the page it's published on:
 - Experiments and statistics: a real 64,000-customer randomised email test with sample ratio and balance checks, Welch intervals, Holm correction, CUPED, power analysis, segment effects and a held-out targeting check.
 - LLM agents: four agents on the Anthropic SDK with tool use and structured outputs, two layers of SQL lockdown, every number re-checked in code, a reviewer agent and a 32-question eval.
 - Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 79 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
-- Data visualisation: hand-written SVG charts with no chart library, a colour-blind-checked palette, light and dark modes, tooltips and a table behind every chart.
+- Data visualisation: hand-written SVG charts with no chart library, an interactive budget planner, a colour-blind-checked palette, light and dark modes, tooltips and a table behind every chart.
 
 ## What I found
 
@@ -99,7 +99,7 @@ What matters for budget decisions is the cost of the next sign-up at today's spe
 
 ### Budget
 
-Keeping total spend the same and moving no channel more than 50% from where it is now, the optimiser moves money out of Meta, Display and TikTok and into Search and LinkedIn. The model says that's worth 7.7% more sign-ups a week. Scored against the true curves it's 5.4%. So the direction is right and the size is a bit optimistic, which is about what I'd expect to see with a real MMM too.
+Keeping total spend the same and moving no channel more than 50% from where it is now, the optimiser moves money out of Meta, Display and TikTok and into Search and LinkedIn. The model says that's worth 7.7% more sign-ups a week. Scored against the true curves it's 5.4%. So the direction is right and the size is a bit optimistic, which is about what I'd expect to see with a real MMM too. The site has a small planner under this section: sliders for each channel's weekly budget, with sign-ups worked out live from the same fitted curves, and buttons to load the current and the optimiser's split.
 
 ### Forecast
 

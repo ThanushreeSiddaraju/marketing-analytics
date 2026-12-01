@@ -96,7 +96,7 @@
       </article>
       <article class="skill">
         <h3>Data visualisation</h3>
-        <p>Every chart on this page is hand-written SVG with no chart library. The palette is checked for colour-blind readers, there are proper light and dark modes, every chart has hover tooltips and a table view, and the layout works on a phone.</p>
+        <p>Every chart on this page is hand-written SVG with no chart library, and the budget planner works out sign-ups live from the mix model's fitted curves. The palette is checked for colour-blind readers, there are proper light and dark modes, every chart has hover tooltips and a table view, and the layout works on a phone.</p>
         <a href="https://github.com/ThanushreeSiddaraju/marketing-analytics/blob/main/site/app.js">site/app.js</a>
       </article>
     </div>
@@ -226,6 +226,16 @@
       <details><summary>Show the budget table</summary><div class="table-wrap" id="table-budget"></div></details>
     </figure>
     <p id="budget-text"></p>
+    <figure class="card planner" id="planner">
+      <figcaption>Try your own split</figcaption>
+      <p class="note">Drag a channel's weekly budget and the fitted curves work out the sign-ups. It's the model's view, so it shares the model's blind spot: Display and TikTok are worth a bit more than it thinks.</p>
+      <div class="planner-rows" id="planner-rows"></div>
+      <div class="planner-sum" id="planner-sum" aria-live="polite"></div>
+      <div class="planner-buttons">
+        <button type="button" class="theme" id="plan-now">Current split</button>
+        <button type="button" class="theme" id="plan-opt">Optimiser's split</button>
+      </div>
+    </figure>
   </section>
 
   <section id="real" hidden>

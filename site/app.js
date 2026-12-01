@@ -740,6 +740,48 @@
       `The women's email effect would have needed about ${fmt.int(wneed.customers_per_group)} per group for 80% power, so this test was big enough, but not by a huge margin.`;
   }
 
+  // ---------------------------------------------------------------- budget planner
+  function planner() {
+    const P = D.mmm.params, B = D.mmm.budget.filter((b) => b.channel !== "Total");
+    const now = Object.fromEntries(B.map((b) => [b.channel, b.current_weekly_spend]));
+    const opt = Object.fromEntries(B.map((b) => [b.channel, b.recommended_weekly_spend]));
+    // steady weekly spend -> sign-ups a week, the same formula as weekly_response() in src/mmm.py
+    const resp = (p, x) => { const a = x / (1 - p.decay); return p.beta * a / (a + p.half_sat); };
+    const order = B.map((b) => b.channel);
+    const par = Object.fromEntries(P.map((p) => [p.channel, p]));
+    const base = order.reduce((s, ch) => s + resp(par[ch], now[ch]), 0);
+    const baseSpend = order.reduce((s, ch) => s + now[ch], 0);
+    $("planner-rows").innerHTML = order.map((ch, i) => `
+      <div class="prow">
+        <label for="pl-${i}">${ch}</label>
+        <input type="range" id="pl-${i}" min="0" max="${Math.round(now[ch] * 3 / 50) * 50}" step="1" value="${now[ch]}">
+        <output for="pl-${i}" id="po-${i}"></output>
+      </div>`).join("");
+    const inputs = order.map((_, i) => $("pl-" + i));
+    function update() {
+      let spend = 0, signups = 0;
+      order.forEach((ch, i) => {
+        const x = +inputs[i].value, y = resp(par[ch], x);
+        spend += x; signups += y;
+        $("po-" + i).innerHTML = `${fmt.money(x)} a week<small>${y.toFixed(1)} sign-ups</small>`;
+      });
+      const extraSpend = spend - baseSpend, extra = signups - base;
+      const perExtra = extraSpend > 0 && extra > 0 ? fmt.money(extraSpend / extra) : "–";
+      const tile = (l, v) => `<div><div class="l">${l}</div><div class="v">${v}</div></div>`;
+      $("planner-sum").innerHTML =
+        tile("Weekly spend", `${fmt.money(spend)} <small style="font-size:13px;color:var(--muted)">${Math.abs(extraSpend) < 1 ? "same as now" : `(${extraSpend > 0 ? "+" : "-"}${fmt.money(Math.abs(extraSpend))})`}</small>`) +
+        tile("Sign-ups a week", signups.toFixed(1)) +
+        tile("Change vs now", (extra >= 0 ? "+" : "") + extra.toFixed(1) + ` (${(extra >= 0 ? "+" : "") + fmt.pct(extra / base)})`) +
+        tile("Cost per extra sign-up", perExtra) +
+        tile("Cost per sign-up overall", fmt.money(spend / signups));
+    }
+    const set = (vals) => { order.forEach((ch, i) => { inputs[i].value = vals[ch]; }); update(); };
+    inputs.forEach((el) => el.addEventListener("input", update));
+    $("plan-now").addEventListener("click", () => set(now));
+    $("plan-opt").addEventListener("click", () => set(opt));
+    update();
+  }
+
   let lastW = 0;
   addEventListener("resize", () => {
     if (!D || Math.abs(innerWidth - lastW) < 20) return;
@@ -773,6 +815,7 @@
       lastW = innerWidth;
       if (D.geolift) $("holdout").hidden = false;  // unhide first so its charts can measure their width
       kpis(); render(); tables(); prose();
+      if (D.mmm.params) planner();
       if (D.real) { $("real").hidden = false; renderReal(); realTables(); realProse(); }
     })
     .catch((e) => {
