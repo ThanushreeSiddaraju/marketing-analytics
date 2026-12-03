@@ -7,6 +7,7 @@ Outputs (output/):
   16_anomaly_*.csv            days where a channel's numbers looked wrong
   17_forecast_*.csv           daily lead forecast and its back-test
   18_geolift_*.csv            simulated geo holdout for Meta, measured with synthetic control
+  19_survival_*.csv           Kaplan-Meier customer survival by channel
   15_hillstrom_*.csv          the real email experiment (downloaded on first run)
   marketing_report.xlsx       all of the above, one sheet each
 
@@ -31,6 +32,7 @@ import geolift
 import hillstrom
 import lead_scoring
 import mmm
+import survival
 from build_model import build
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +70,7 @@ def main() -> None:
         results.update(anomalies.run(args.db))
         results.update(forecast.run(args.db))
         results.update(geolift.run())
+        results.update(survival.run(args.db))
         m = mmm.run()
         m.pop("_weekly").to_csv(args.out / "13_mmm_weekly_data.csv", index=False)
         results.update(m)

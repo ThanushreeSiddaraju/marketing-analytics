@@ -1,0 +1,5 @@
+group,customers,churned,still_paying_6m,still_paying_12m,median_months
+Google Search,162,42,0.723,0.5926,
+Meta Ads,58,17,0.6349,0.529,
+LinkedIn Ads,45,6,0.8765,0.8091,
+All customers,623,155,0.7211,0.6293,
