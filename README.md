@@ -21,7 +21,7 @@ I built the whole thing myself, from the data to the page it's published on:
 - Mix modelling and optimisation: adstock and saturation curves with weak priors, bootstrap intervals, parameter recovery against known truth, and a constrained budget optimiser.
 - Experiments and statistics: a real 64,000-customer randomised email test with sample ratio and balance checks, Welch intervals, Holm correction, CUPED, power analysis, segment effects and a held-out targeting check.
 - LLM agents: four agents on the Anthropic SDK with tool use and structured outputs, two layers of SQL lockdown, every number re-checked in code, a reviewer agent and a 32-question eval.
-- Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 79 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
+- Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 84 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
 - Data visualisation: hand-written SVG charts with no chart library, an interactive budget planner, a colour-blind-checked palette, light and dark modes, tooltips and a table behind every chart.
 
 ## What I found
@@ -48,7 +48,7 @@ Mobile clicks are cheap but convert at roughly half the rate of desktop. In Nort
 
 Free-trial ads got about 20% more clicks than the average ad on the same channel and converted best once people landed. Ebook offers did worst.
 
-Customers stick around reasonably well once they pay. Grouping them by the month of their first invoice, 95% are still paying a month later, 84% after three months and 72% after six, and revenue holds up about as well as the customer count. The drop is steady rather than front-loaded, which looks like ordinary churn rather than a problem with onboarding.
+Customers stick around reasonably well once they pay. Grouping them by the month of their first invoice, 95% are still paying a month later, 84% after three months and 72% after six, and revenue holds up about as well as the customer count. The drop is steady rather than front-loaded, which looks like ordinary churn rather than a problem with onboarding. Splitting the same invoices by channel with Kaplan-Meier curves (`src/survival.py`), 88% of LinkedIn customers are still paying after six months against 72% from Search and 63% from Meta. That's the pattern behind LinkedIn's lifetime value, but with 45 LinkedIn customers a log-rank test can't rule out chance yet (p = 0.10), so I'd call it likely rather than proven.
 
 Once someone becomes a lead, the step that loses the most people is between sales-qualified lead and customer, and that's true for every channel. Only a quarter of SQLs buy, which is more of a sales and pricing question than a marketing one.
 
@@ -165,6 +165,7 @@ src/
   anomalies.py          flags days where a channel's numbers look wrong
   forecast.py           daily lead forecast, back-tested against simple baselines
   geolift.py            simulated geo holdout for Meta, measured with synthetic control
+  survival.py           Kaplan-Meier customer survival by channel, with a log-rank test
   hillstrom.py          the real email experiment
   build_site.py         bundles the outputs into one JSON file for the site
   agent_cli.py          runs the agents from the command line
@@ -174,7 +175,7 @@ sql/
   analysis/             the eleven analysis queries
   real/                 loading and cleaning the Hillstrom data
 evals/                  32 golden questions and the eval runner for the analyst agent
-tests/                  79 tests: pipeline, contracts, models, forecast, geo holdout, agents, anomalies and the experiment stats
+tests/                  84 tests: pipeline, contracts, models, forecast, geo holdout, survival, agents, anomalies and the experiment stats
 site/                   the dashboard: index.html, style.css, app.js
 output/                 every result as CSV, plus marketing_report.xlsx
 docs/                   notes on the plan and real data sources, and a data dictionary

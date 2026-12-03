@@ -101,6 +101,11 @@ def build(out_dir: Path) -> dict:
         "devices": records(device, ["device", "spend", "visit_to_lead", "cac", "roas"]),
         "quality": records(r("00_data_quality")),
         "cohorts": records(r("11_cohort_retention")),
+        "survival": {
+            "curves": records(r("19_survival_curves")),
+            "summary": records(r("19_survival_summary")),
+            "logrank": records(r("19_survival_logrank"))[0],
+        } if (out_dir / "19_survival_curves.csv").exists() else None,
         "attribution": records(att, ["channel", "last_touch", "first_touch", "linear", "markov", "shapley"]),
         "lead_scoring": {
             "pooled": records(pooled, ["model", "n_test", "customers", "base_rate", "roc_auc", "pr_auc"]),

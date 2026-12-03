@@ -427,6 +427,14 @@
       tip: (r) => tipRow(null, "Made it through", fmt.pct(r.step_conversion)) + tipRow(null, "Started", fmt.int(r.from)) + tipRow(null, "Ended", fmt.int(r.volume)),
     });
 
+    if (D.survival) {
+      const groups = ["Google Search", "Meta Ads", "LinkedIn Ads"], cols = ["--s1", "--s2", "--s3"];
+      const months = [...new Set(D.survival.curves.map((c) => c.month))].sort((a, b) => a - b);
+      const val = (g, m) => { const rows = D.survival.curves.filter((c) => c.group === g && c.month <= m); return rows[rows.length - 1].survival; };
+      legend($("legend-survival"), groups.map((g, i) => ({ color: cols[i], label: g, shape: "line" })));
+      lines($("chart-survival"), months, groups.map((g, i) => ({ name: g, color: cols[i], values: months.map((m) => val(g, m)), endLabel: true })),
+        { title: "Customer survival by channel", tick: "pct", max: 1, fmt: (v) => fmt.pct(v, 0), xFmt: (m) => String(m), tipX: (m) => "Month " + m });
+    }
     if (D.cohorts) {
       const mon = (c) => new Date(c + "-01T00:00:00").toLocaleString("en-US", { month: "short" });
       heatmap($("chart-cohorts"), D.cohorts, { title: "Cohort retention", rowLabel: mon, min: 0.5 });
@@ -518,6 +526,20 @@
       { key: "roas", label: "Return yr 1", fmt: fmt.x }, { key: "ltv_to_cac", label: "LTV / CAC", fmt: (v) => v.toFixed(1) },
       { key: "monthly_churn", label: "Monthly churn", fmt: (v) => fmt.pct(v) },
     ], [...D.channels].sort((a, b) => b.revenue - a.revenue));
+    if (D.survival) {
+      const S = D.survival, by = Object.fromEntries(S.summary.map((r) => [r.group, r]));
+      table($("table-survival"), [{ key: "group", label: "Customers from" }, { key: "customers", label: "Customers", fmt: fmt.int },
+        { key: "churned", label: "Churned", fmt: fmt.int }, { key: "still_paying_6m", label: "Still paying at 6 months", fmt: (v) => fmt.pct(v, 0) },
+        { key: "still_paying_12m", label: "At 12 months", fmt: (v) => fmt.pct(v, 0) },
+        { key: "median_months", label: "Median lifetime", fmt: (v) => (v == null ? "not reached" : v + " months") }], S.summary);
+      const li = by["LinkedIn Ads"], se = by["Google Search"], me = by["Meta Ads"], p = S.logrank.p_value;
+      $("survival-text").textContent =
+        `The same invoices, split by where customers came from. These are Kaplan-Meier curves, which count someone who is still paying when the data ends as "still going, as far as we know" rather than as a finished lifetime. ` +
+        `Six months in, ${fmt.pct(li.still_paying_6m, 0)} of LinkedIn customers are still paying, against ${fmt.pct(se.still_paying_6m, 0)} from Google Search and ${fmt.pct(me.still_paying_6m, 0)} from Meta, which is the pattern behind LinkedIn's high lifetime value. ` +
+        (p < 0.05
+          ? `A log-rank test says the gap is unlikely to be chance (p = ${p.toFixed(3)}).`
+          : `But with only ${li.customers} LinkedIn customers, ${li.churned} of whom have left, a log-rank test can't rule out chance yet (p = ${p.toFixed(2)}). The direction is consistent with everything else here; a few more months of data would settle it. The curves also get thin after about month 8, when only a handful of early customers are left to follow.`);
+    }
     if (D.cohorts) {
       table($("table-cohorts"), [{ key: "cohort", label: "Cohort" }, { key: "months_since_first", label: "Month" },
         { key: "cohort_size", label: "Customers", fmt: fmt.int }, { key: "active_customers", label: "Still paying", fmt: fmt.int },
