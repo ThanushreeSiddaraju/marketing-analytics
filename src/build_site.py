@@ -77,6 +77,11 @@ def build(out_dir: Path) -> dict:
             "segments": records(seg[seg.dimension == "previous purchases"]),
             "targeting": records(r("15_hillstrom_targeting")),
             "power": records(r("15_hillstrom_power")),
+            "uplift": {
+                "summary": records(r("20_uplift_summary")),
+                "qini": records(r("20_uplift_qini")),
+                "deciles": records(r("20_uplift_deciles")),
+            } if (out_dir / "20_uplift_summary.csv").exists() else None,
         }
 
     return {

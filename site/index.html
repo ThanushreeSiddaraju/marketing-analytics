@@ -91,7 +91,7 @@
       </article>
       <article class="skill">
         <h3>Engineering</h3>
-        <p>A reproducible data generator with problems planted on purpose, a data contract that rejects broken files before loading, 84 pytest tests, a ruff lint step, CI on two Python versions, and GitHub Actions that rebuild the data, rerun every model and publish this site on every push. The real dataset downloads with a checksum check and is cached in CI.</p>
+        <p>A reproducible data generator with problems planted on purpose, a data contract that rejects broken files before loading, 87 pytest tests, a ruff lint step, CI on two Python versions, and GitHub Actions that rebuild the data, rerun every model and publish this site on every push. The real dataset downloads with a checksum check and is cached in CI.</p>
         <a href="https://github.com/ThanushreeSiddaraju/marketing-analytics/tree/main/tests">tests/</a>
       </article>
       <article class="skill">
@@ -259,6 +259,14 @@
       <details><summary>Show table</summary><div class="table-wrap" id="table-real-seg"></div></details>
     </figure>
     <p id="real-segments"></p>
+    <h3 class="sub">Can a model pick who to email?</h3>
+    <p id="uplift-text"></p>
+    <figure class="card">
+      <figcaption>Extra visits from emailing the top-ranked share of held-out customers, by model</figcaption>
+      <div class="legend" id="legend-uplift"></div>
+      <div class="chart" id="chart-uplift"></div>
+      <details><summary>Real uplift by decile of predicted uplift</summary><div class="table-wrap" id="table-uplift"></div></details>
+    </figure>
     <div class="card">
       <details open><summary>Effects table</summary><div class="table-wrap" id="table-real-effects"></div></details>
       <details><summary>Randomisation checks</summary><div class="table-wrap" id="table-real-balance"></div></details>

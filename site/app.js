@@ -678,6 +678,13 @@
 
   function renderReal() {
     const R = D.real;
+    if (R.uplift) {
+      const models = [["logistic regression", "--s1", "Logistic regression"], ["gradient boosting", "--s2", "Gradient boosting"], ["random", "--s3", "Emailing at random"]];
+      const pts = R.uplift.qini.filter((r) => r.model === "random").map((r) => r.share_targeted);
+      legend($("legend-uplift"), models.map(([, c, l]) => ({ color: c, label: l, shape: "line" })));
+      lines($("chart-uplift"), pts, models.map(([m, c, l]) => ({ name: l, color: c, values: R.uplift.qini.filter((r) => r.model === m).map((r) => r.extra_visits) })),
+        { title: "Qini curve", tick: "num", fmt: (v) => fmt.int(v) + " extra visits", xFmt: (v) => Math.round(v * 100) + "%", tipX: (v) => `Email the top ${Math.round(v * 100)}%` });
+    }
     legend($("legend-real"), Object.keys(ARM_LABEL).map((a) => ({ color: ARM_COLOR[a], label: ARM_LABEL[a], shape: ARM_SHAPE[a] })));
     const panels = [
       ["visited", "Extra visits per 100 customers", pts, (v) => trim(v * 100)],
@@ -735,6 +742,20 @@
 
   function realProse() {
     const R = D.real;
+    if (R.uplift) {
+      const U = R.uplift, lr = U.summary.find((s) => s.model === "logistic regression"), gb = U.summary.find((s) => s.model === "gradient boosting");
+      const dec = U.deciles.filter((d) => d.model === "logistic regression");
+      const overall = dec.reduce((a, d) => a + d.actual_uplift * d.customers, 0) / dec.reduce((a, d) => a + d.customers, 0);
+      const rest = dec.slice(1).map((d) => d.actual_uplift);
+      table($("table-uplift"), [{ key: "decile", label: "Decile (1 = highest predicted)" }, { key: "predicted_uplift", label: "Predicted", fmt: (v) => pts(v) },
+        { key: "actual_uplift", label: "Actual", fmt: (v) => pts(v) }, { key: "visit_rate_emailed", label: "Visit rate, emailed", fmt: (v) => fmt.pct(v) },
+        { key: "visit_rate_not_emailed", label: "Not emailed", fmt: (v) => fmt.pct(v) }], dec);
+      $("uplift-text").textContent =
+        `An uplift model goes a step further: for each customer, how much would the men's email change their chance of visiting? I trained one model on emailed customers and one on the rest (a T-learner), with logistic regression and with gradient boosting, and scored them on the half of customers they never saw. ` +
+        `The honest answer is only a little. The simpler logistic model does better: its top tenth really do respond more (${pts(dec[0].actual_uplift)} visits per 100 against ${pts(overall)} overall), but the other nine tenths all sit between ${pts(Math.min(...rest))} and ${pts(Math.max(...rest))}. ` +
+        `Emailing its top half would bring in ${fmt.pct(lr.share_of_extra_from_top50, 0)} of the extra visits, against 50% for a random half (gradient boosting: ${fmt.pct(gb.share_of_extra_from_top50, 0)}). ` +
+        `That fits the finding above: the men's email lifts almost everyone, so there isn't much to target. Here the cheap and correct move is to send it widely.`;
+    }
     const srm = R.balance.find((b) => b.check.startsWith("sample ratio"));
     const maxSmd = Math.max(...R.balance.filter((b) => b.check.startsWith("balance")).map((b) => Math.abs(b.value)));
     const n = R.balance.filter((b) => b.check === "customers").map((b) => fmt.int(b.value));

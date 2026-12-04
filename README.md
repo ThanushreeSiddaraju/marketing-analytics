@@ -21,7 +21,7 @@ I built the whole thing myself, from the data to the page it's published on:
 - Mix modelling and optimisation: adstock and saturation curves with weak priors, bootstrap intervals, parameter recovery against known truth, and a constrained budget optimiser.
 - Experiments and statistics: a real 64,000-customer randomised email test with sample ratio and balance checks, Welch intervals, Holm correction, CUPED, power analysis, segment effects and a held-out targeting check.
 - LLM agents: four agents on the Anthropic SDK with tool use and structured outputs, two layers of SQL lockdown, every number re-checked in code, a reviewer agent and a 32-question eval.
-- Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 84 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
+- Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 87 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
 - Data visualisation: hand-written SVG charts with no chart library, an interactive budget planner, a colour-blind-checked palette, light and dark modes, tooltips and a table behind every chart.
 
 ## What I found
@@ -125,6 +125,8 @@ Both emails worked, and all six effects survive a Holm correction:
 
 The men's email more than doubled purchases. The more useful finding is who each email works for. The women's email barely moved people who had only ever bought men's items (1.1 extra visits per 100, against about 7 for everyone else), while the men's email worked on all groups, including women-only buyers. Because of that, a rule that picks the email based on past purchases didn't beat simply sending everyone the men's email when I fitted it on half the customers and scored it on the other half.
 
+I also tried an uplift model (`src/uplift.py`): one model for emailed customers and one for the rest, with the difference as each person's predicted uplift, scored on a held-out half. It only helps a little. The logistic version's top tenth really do respond more (about 13 extra visits per 100 against 7 overall), but everyone else sits between 5 and 8, so emailing its top half would bring in 56% of the extra visits against 50% for a random half, and gradient boosting did no better than random. That's the same story as the segments: the men's email works on almost everyone, so the right call is to send it widely rather than build targeting around it.
+
 Two things didn't help, and I've left them in because they're worth knowing. CUPED, which uses pre-test spend to cut noise, removed almost nothing (0.04% of the variance), because last year's spend barely predicts spend in a two-week window. And purchases are rare: with about 21,000 customers per group the test could only reliably detect a purchase-rate change of about 36% in relative terms. It was big enough for these effects, but a subtler email would have needed a much larger test.
 
 The tests check the stats helpers against scipy and against data with a known answer, check that the sample ratio test catches a broken split, and check that the real results match the numbers usually reported for this dataset.
@@ -167,6 +169,7 @@ src/
   geolift.py            simulated geo holdout for Meta, measured with synthetic control
   survival.py           Kaplan-Meier customer survival by channel, with a log-rank test
   hillstrom.py          the real email experiment
+  uplift.py             uplift model on the real email test: who does the email actually change?
   build_site.py         bundles the outputs into one JSON file for the site
   agent_cli.py          runs the agents from the command line
   agents/               analyst, reviewer, data quality and writer agents, plus the SQL guard and number checks
@@ -175,7 +178,7 @@ sql/
   analysis/             the eleven analysis queries
   real/                 loading and cleaning the Hillstrom data
 evals/                  32 golden questions and the eval runner for the analyst agent
-tests/                  84 tests: pipeline, contracts, models, forecast, geo holdout, survival, agents, anomalies and the experiment stats
+tests/                  87 tests: pipeline, contracts, models, forecast, geo holdout, survival, uplift, agents, anomalies and the experiment stats
 site/                   the dashboard: index.html, style.css, app.js
 output/                 every result as CSV, plus marketing_report.xlsx
 docs/                   notes on the plan and real data sources, and a data dictionary
