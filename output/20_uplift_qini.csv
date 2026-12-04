@@ -1,0 +1,64 @@
+share_targeted,extra_visits,model
+0.0,0.0,gradient boosting
+0.05,64.736,gradient boosting
+0.1,122.246,gradient boosting
+0.15,135.144,gradient boosting
+0.2,171.665,gradient boosting
+0.25,225.393,gradient boosting
+0.3,254.034,gradient boosting
+0.35,294.2,gradient boosting
+0.4,309.265,gradient boosting
+0.45,336.976,gradient boosting
+0.5,372.318,gradient boosting
+0.55,414.177,gradient boosting
+0.6,457.014,gradient boosting
+0.65,507.934,gradient boosting
+0.7,541.36,gradient boosting
+0.75,561.57,gradient boosting
+0.8,605.195,gradient boosting
+0.85,641.323,gradient boosting
+0.9,701.528,gradient boosting
+0.95,740.321,gradient boosting
+1.0,771.866,gradient boosting
+0.0,0.0,logistic regression
+0.05,50.069,logistic regression
+0.1,141.493,logistic regression
+0.15,163.869,logistic regression
+0.2,195.333,logistic regression
+0.25,216.327,logistic regression
+0.3,261.252,logistic regression
+0.35,311.566,logistic regression
+0.4,349.037,logistic regression
+0.45,387.683,logistic regression
+0.5,434.3,logistic regression
+0.55,464.449,logistic regression
+0.6,486.87,logistic regression
+0.65,536.624,logistic regression
+0.7,554.857,logistic regression
+0.75,591.687,logistic regression
+0.8,612.968,logistic regression
+0.85,657.199,logistic regression
+0.9,698.503,logistic regression
+0.95,731.657,logistic regression
+1.0,771.866,logistic regression
+0.0,0.0,random
+0.05,30.994,random
+0.1,64.38,random
+0.15,104.45,random
+0.2,155.063,random
+0.25,178.759,random
+0.3,191.318,random
+0.35,234.061,random
+0.4,296.321,random
+0.45,342.286,random
+0.5,395.3,random
+0.55,424.945,random
+0.6,450.785,random
+0.65,489.795,random
+0.7,520.524,random
+0.75,565.294,random
+0.8,608.448,random
+0.85,653.767,random
+0.9,684.638,random
+0.95,719.988,random
+1.0,771.866,random

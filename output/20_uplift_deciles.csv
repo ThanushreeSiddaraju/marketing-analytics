@@ -1,0 +1,21 @@
+decile,customers,predicted_uplift,actual_uplift,visit_rate_emailed,visit_rate_not_emailed,model
+1,2123,0.1484,0.112,0.2724,0.1603,gradient boosting
+2,2123,0.1089,0.0448,0.188,0.1431,gradient boosting
+3,2123,0.0938,0.0763,0.1869,0.1106,gradient boosting
+4,2123,0.0847,0.0535,0.1701,0.1166,gradient boosting
+5,2123,0.0782,0.0585,0.1645,0.106,gradient boosting
+6,2123,0.0723,0.0798,0.1655,0.0857,gradient boosting
+7,2123,0.067,0.0802,0.1536,0.0734,gradient boosting
+8,2123,0.0617,0.0604,0.145,0.0846,gradient boosting
+9,2123,0.0533,0.0904,0.1636,0.0731,gradient boosting
+10,2123,0.031,0.0664,0.1981,0.1317,gradient boosting
+1,2123,0.1354,0.1293,0.3218,0.1924,logistic regression
+2,2123,0.0969,0.0491,0.1909,0.1418,logistic regression
+3,2123,0.0878,0.0613,0.1858,0.1245,logistic regression
+4,2123,0.0794,0.0823,0.1919,0.1096,logistic regression
+5,2123,0.0756,0.0798,0.1824,0.1026,logistic regression
+6,2123,0.0729,0.0493,0.155,0.1058,logistic regression
+7,2123,0.069,0.0639,0.157,0.0931,logistic regression
+8,2123,0.0631,0.0545,0.1345,0.08,logistic regression
+9,2123,0.0591,0.0811,0.1485,0.0673,logistic regression
+10,2123,0.0533,0.0688,0.1372,0.0685,logistic regression

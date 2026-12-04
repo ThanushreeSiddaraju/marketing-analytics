@@ -8,6 +8,7 @@ Outputs (output/):
   17_forecast_*.csv           daily lead forecast and its back-test
   18_geolift_*.csv            simulated geo holdout for Meta, measured with synthetic control
   19_survival_*.csv           Kaplan-Meier customer survival by channel
+  20_uplift_*.csv             uplift model on the real email test (needs the real dataset)
   15_hillstrom_*.csv          the real email experiment (downloaded on first run)
   marketing_report.xlsx       all of the above, one sheet each
 
@@ -33,6 +34,7 @@ import hillstrom
 import lead_scoring
 import mmm
 import survival
+import uplift
 from build_model import build
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +79,7 @@ def main() -> None:
     if not args.skip_real:
         try:
             results.update(hillstrom.run())
+            results.update(uplift.run())
         except RuntimeError as e:
             print(f"  skipping the real dataset: {e}")
 

@@ -1,0 +1,3 @@
+model,qini_coefficient,extra_visits_all,extra_visits_top30,extra_visits_top50,share_of_extra_from_top30,share_of_extra_from_top50,test_customers
+gradient boosting,0.0224,771.8664,254.0344,372.3182,0.3291,0.4824,21230
+logistic regression,0.0476,771.8664,261.2517,434.3005,0.3385,0.5627,21230
