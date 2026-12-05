@@ -122,6 +122,14 @@ figcaption { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .planner-sum .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .planner-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 560px) { .prow { grid-template-columns: 1fr 110px; } .prow input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
+.recs { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; counter-reset: rec; }
+.recs li { counter-increment: rec; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 14px 52px; position: relative; }
+.recs li::before { content: counter(rec); position: absolute; left: 16px; top: 14px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--wash); color: var(--ink); font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+.recs h3 { font-size: 15px; font-weight: 650; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.recs p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.recs .conf { font-size: 12px; font-weight: 500; color: var(--ink-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.recs a.ev { font-size: 13px; white-space: nowrap; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend svg { flex: none; }

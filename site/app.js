@@ -783,6 +783,44 @@
       `The women's email effect would have needed about ${fmt.int(wneed.customers_per_group)} per group for 80% power, so this test was big enough, but not by a huge margin.`;
   }
 
+  // ---------------------------------------------------------------- recommendations
+  function recommendations() {
+    const ch = Object.fromEntries(D.channels.map((c) => [c.channel, c]));
+    const mc = Object.fromEntries(D.mmm.channels.map((c) => [c.channel, c.marginal_cost_per_signup]));
+    const tot = D.mmm.budget.find((b) => b.channel === "Total");
+    const dev = Object.fromEntries(D.devices.map((d) => [d.device, d]));
+    const att = D.attribution.find((a) => a.channel === "Meta Ads");
+    const spendShare = (ch["Google Display"].spend + ch["TikTok Ads"].spend) / D.kpi.total_spend;
+    const sqlStep = D.funnel[D.funnel.length - 1].step_conversion;
+    const top2 = D.lead_scoring.deciles[1].cumulative_share_of_customers;
+    const recs = [
+      { t: "Move money out of Display and TikTok and into Search and LinkedIn", conf: "high on direction, medium on size", a: "#mmm",
+        p: `They took ${fmt.pct(spendShare, 0)} of the budget for ${ch["Google Display"].customers + ch["TikTok Ads"].customers} of ${D.kpi.customers} customers. ` +
+           `The mix model puts the next sign-up at about ${fmt.money(mc["Google Search"])} on Search against ${fmt.money(Math.min(mc["Google Display"], mc["TikTok Ads"]))}+ on Display and TikTok. ` +
+           `Same total spend, ${fmt.pct(tot.signups_after_true / tot.signups_now_true - 1)} to ${fmt.pct(tot.signups_after_model / tot.signups_now_model - 1)} more sign-ups a week.` },
+      { t: "Keep LinkedIn, even though each customer costs twice as much", conf: "medium", a: "#retention",
+        p: `Its customers cost ${fmt.money(ch["LinkedIn Ads"].cac)} against ${fmt.money(ch["Google Search"].cac)} on Search, but they choose bigger plans and stay longer, ` +
+           `so lifetime value to cost is ${ch["LinkedIn Ads"].ltv_to_cac.toFixed(1)}, the best of any paid channel.` +
+           (D.survival ? ` ${fmt.pct(D.survival.summary.find((s) => s.group === "LinkedIn Ads").still_paying_6m, 0)} are still paying after six months; the sample is small, so I'd keep watching it.` : "") },
+      { t: "Don't cut Meta on last-touch numbers alone; test it with a holdout", conf: "medium", a: "#holdout",
+        p: `Last touch gives Meta ${fmt.pct(att.last_touch, 0)} of revenue credit, the journey-based models about ${fmt.pct(att.markov, 0)}, because it tends to start journeys other channels finish. ` +
+           `Pausing it in a few markets for eight weeks would settle how much it really adds.` },
+      { t: "Fix the mobile sign-up flow", conf: "high that it's a problem", a: "#trend",
+        p: `Mobile visits turn into leads at ${fmt.pct(dev.mobile.visit_to_lead)} against ${fmt.pct(dev.desktop.visit_to_lead)} on desktop, ` +
+           `so a mobile customer costs ${fmt.money(dev.mobile.cac)} against ${fmt.money(dev.desktop.cac)}. Mobile is ${fmt.pct(dev.mobile.spend / D.kpi.total_spend, 0)} of spend.` },
+      { t: "Look at the sales step, not just marketing", conf: "high that it's the leak", a: "#funnel",
+        p: `Only ${fmt.pct(sqlStep, 0)} of sales-qualified leads become customers, the biggest drop after someone becomes a lead, on every channel. That's a pricing or sales process question.` },
+      { t: "Call back the highest-scored leads first", conf: "medium", a: "#scoring",
+        p: `The lead score is modest overall, but the top fifth of leads hold ${fmt.pct(top2, 0)} of the people who go on to buy. If sales can only get to some leads quickly, those are the ones.` },
+      ...(D.real ? [{ t: "Send the broad email to everyone rather than building targeting around it", conf: "high (real randomised test)", a: "#real",
+        p: `In the Hillstrom test the men's email lifted visits by ${fmt.pct(D.real.effects.find((e) => e.arm === "mens_email" && e.metric === "visited").relative_lift, 0)} and worked on nearly every customer group. ` +
+           `The uplift model could barely beat random targeting, so the simple policy wins.` }] : []),
+      { t: "Keep the daily anomaly check running", conf: "high", a: "#quality",
+        p: `It caught a week of under-reported Meta clicks, a day of spend with no impressions, and a mistake in my own cleaning. Tracking breaks quietly, and every number above depends on it.` },
+    ];
+    $("recs").innerHTML = recs.map((r) => `<li><h3>${r.t} <span class="conf">Confidence: ${r.conf}</span></h3><p>${r.p} <a class="ev" href="${r.a}">See the evidence</a></p></li>`).join("");
+  }
+
   // ---------------------------------------------------------------- budget planner
   function planner() {
     const P = D.mmm.params, B = D.mmm.budget.filter((b) => b.channel !== "Total");
@@ -858,6 +896,7 @@
       lastW = innerWidth;
       if (D.geolift) $("holdout").hidden = false;  // unhide first so its charts can measure their width
       kpis(); render(); tables(); prose();
+      recommendations();
       if (D.mmm.params) planner();
       if (D.real) { $("real").hidden = false; renderReal(); realTables(); realProse(); }
     })
