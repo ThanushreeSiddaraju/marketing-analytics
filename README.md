@@ -24,6 +24,21 @@ I built the whole thing myself, from the data to the page it's published on:
 - Engineering: a reproducible generator with planted data problems, a data contract that rejects broken files before loading, 87 pytest tests, a ruff lint step, CI on Python 3.12 and 3.13, and GitHub Actions that rebuild the data, rerun every model and publish the site on every push.
 - Data visualisation: hand-written SVG charts with no chart library, an interactive budget planner, a colour-blind-checked palette, light and dark modes, tooltips and a table behind every chart.
 
+## What I'd do next quarter
+
+The short version of everything below, roughly in order of how much it would matter:
+
+1. Move money out of Display and TikTok and into Search and LinkedIn. They took 17% of the budget for 12 of 623 customers, and the mix model puts the next sign-up at about $35 on Search against $370 or more on Display and TikTok. At the same total spend that's 5-8% more sign-ups a week. I'm confident about the direction, less about the exact size.
+2. Keep LinkedIn even though each customer costs twice as much. Its customers pick bigger plans and stay longer, so lifetime value to cost is the best of any paid channel (7.1). The sample is small, so I'd keep watching it.
+3. Don't cut Meta on last-touch numbers alone. Last touch gives it 5% of revenue credit and the journey-based models about 10%, because it starts journeys other channels finish. A few markets paused for eight weeks would settle it.
+4. Fix the mobile sign-up flow. Mobile visits become leads at half the desktop rate, so a mobile customer costs $1,052 against $579, and mobile is half the spend.
+5. Look at the sales step. Only a quarter of sales-qualified leads buy, the biggest drop after someone becomes a lead, on every channel.
+6. Call back the highest-scored leads first. The top fifth hold 39% of the people who go on to buy.
+7. In the real email test, send the broad email to everyone. It lifted visits by 72% across nearly every group, and an uplift model couldn't find much better targeting.
+8. Keep the daily anomaly check running. It caught a week of broken Meta tracking and a mistake in my own cleaning.
+
+The dashboard has the same list with links to the evidence for each.
+
 ## What I found
 
 Over the year Lumora spent about $309k on ads, got 9,939 leads and 623 paying customers, and collected $522k. Ads paid back 1.14x within the first year and a paying customer from ads cost $762 on average.
